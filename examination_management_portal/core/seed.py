@@ -1,5 +1,5 @@
 from core.extensions import db
-from core.models import User
+from core.model import User
 
 
 def init_db(app):
