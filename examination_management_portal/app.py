@@ -10,9 +10,11 @@ def create_app():
     login_manager.init_app(app)
     init_db(app)
 
-    @app.route("/")
-    def home():
-        return "EMP is running"   # temporary, replace with index.html later
+    from routes.auth import auth_bp
+    app.register_blueprint(auth_bp)
+
+    from routes.admin import admin_bp
+    app.register_blueprint(admin_bp)
     return app
 
 app=create_app()

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-3">Admin Dashboard</h3>
+
+{% if pending>0 %}
+<div class="alert alert-warning">
+  {{ pending }} examiner(s) waiting for approval.
+  <a href="{{ url_for('admin.examiners') }}">Review now</a>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+    <h2>{{ counts.courses }}</h2><p class="mb-0">Courses</p></div></div></div>
+  <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+    <h2>{{ counts.exams }}</h2><p class="mb-0">Examinations</p></div></div></div>
+  <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+    <h2>{{ counts.examiners }}</h2><p class="mb-0">Examiners</p></div></div></div>
+  <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+    <h2>{{ counts.students }}</h2><p class="mb-0">Students</p></div></div></div>
+  <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+    <h2>{{ counts.slots }}</h2><p class="mb-0">Examination Slots</p></div></div></div>
+  <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+    <h2>{{ counts.bookings }}</h2><p class="mb-0">Bookings</p></div></div></div>
+</div>
+{% endblock %}

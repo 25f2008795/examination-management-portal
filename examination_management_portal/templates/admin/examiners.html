@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Examiners{% endblock %}
+{% block content %}
+<h3 class="mb-3">Examiners</h3>
+
+<table class="table table-bordered bg-white">
+  <thead class="table-dark">
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Contact</th><th>Status</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for e in examiners %}
+    <tr>
+      <td>{{ e.id }}</td>
+      <td>{{ e.user.name }}</td>
+      <td>{{ e.user.email }}</td>
+      <td>{{ e.department }}</td>
+      <td>{{ e.contact }}</td>
+      <td>
+        {% if e.status=="Approved" %}<span class="badge bg-success">Approved</span>
+        {% elif e.status=="Pending" %}<span class="badge bg-warning text-dark">Pending</span>
+        {% else %}<span class="badge bg-secondary">Deactivated</span>{% endif %}
+      </td>
+      <td>
+        {% if e.status!="Approved" %}
+        <form method="post" action="{{ url_for('admin.approve_examiner', examiner_id=e.id) }}" class="d-inline">
+          <button class="btn btn-sm btn-success">{% if e.status=="Pending" %}Approve{% else %}Reactivate{% endif %}</button>
+        </form>
+        {% endif %}
+        {% if e.status=="Approved" %}
+        <form method="post" action="{{ url_for('admin.deactivate_examiner', examiner_id=e.id) }}" class="d-inline">
+          <button class="btn btn-sm btn-danger">Deactivate</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="text-center">No examiners registered yet</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
