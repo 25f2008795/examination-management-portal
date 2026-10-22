@@ -1,9 +1,13 @@
+from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from core.extensions import db
-from core.models import User, Course, Examination, Slot, Booking, ExaminerProfile, StudentProfile
+from core.models import User, Course, Examination, Rubric, Slot, Booking, ExaminerProfile, StudentProfile
 from utils.decorators import check_role
 
 admin_bp=Blueprint("admin", __name__, url_prefix="/admin")
+
+EXAM_TYPES=["Viva", "Practical", "Project Demo", "Assessment"]
+STATUSES=["Draft", "Slot Creation", "Booking Open", "Closed", "Completed"]
 
 
 # ---------------------------------------------------------- Dashboard
