@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Examiner Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-3">Examiner Dashboard</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <h2>{{ profile.exams|length }}</h2><p class="mb-0">Assigned examinations</p></div></div></div>
+  <div class="col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <h2>{{ profile.slots|length }}</h2><p class="mb-0">Slots created</p></div></div></div>
+  <div class="col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <h2>{{ booked }}</h2><p class="mb-0">Students booked</p></div></div></div>
+  <div class="col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <h2>{{ pending }}</h2><p class="mb-0">Pending evaluations</p></div></div></div>
+</div>
+
+<h5>Assigned examinations</h5>
+<table class="table table-bordered bg-white">
+  <thead class="table-dark">
+    <tr><th>Name</th><th>Course</th><th>Type</th><th>Status</th><th>Slot creation</th></tr>
+  </thead>
+  <tbody>
+    {% for e in profile.exams %}
+    <tr>
+      <td>{{ e.name }}</td>
+      <td>{{ e.course.code }}</td>
+      <td>{{ e.exam_type }}</td>
+      <td>{{ e.status }}</td>
+      <td>{% if e.slot_creation_open %}<span class="badge bg-success">Open</span>
+          {% else %}<span class="badge bg-secondary">Closed</span>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-center">No examinations assigned to you yet</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

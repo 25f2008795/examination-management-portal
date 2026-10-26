@@ -15,6 +15,9 @@ def create_app():
 
     from routes.admin import admin_bp
     app.register_blueprint(admin_bp)
+
+    from routes.examiner import examiner_bp
+    app.register_blueprint(examiner_bp)
     return app
 
 app=create_app()

@@ -16,6 +16,11 @@
         {% if current_user.role=="admin" %}
           <a class="btn btn-sm btn-outline-info me-2" href="{{ url_for('admin.courses') }}">Courses</a>
           <a class="btn btn-sm btn-outline-info me-2" href="{{ url_for('admin.examiners') }}">Examiners</a>
+          <a class="btn btn-sm btn-outline-info me-2" href="{{ url_for('admin.exams') }}">Exams</a>
+        {% if current_user.role=="examiner" %}
+          <a class="btn btn-sm btn-outline-info me-2" href="{{ url_for('examiner.exams') }}">My Exams</a>
+          <a class="btn btn-sm btn-outline-info me-2" href="{{ url_for('examiner.slots') }}">My Slots</a>
+        {% endif %}
         {% endif %}
         <span class="text-light me-3">{{ current_user.name }} ({{ current_user.role }})</span>
         <a class="btn btn-sm btn-outline-light me-2" href="{{ url_for('auth.dashboard') }}">Dashboard</a>

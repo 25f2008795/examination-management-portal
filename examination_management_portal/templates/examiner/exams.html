@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Examinations{% endblock %}
+{% block content %}
+<h3 class="mb-3">My examinations</h3>
+
+<table class="table table-bordered bg-white">
+  <thead class="table-dark">
+    <tr><th>Name</th><th>Course</th><th>Type</th><th>Duration</th><th>Slot creation period</th><th>Booking period</th><th>Status</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for e in exams %}
+    <tr>
+      <td>{{ e.name }}</td>
+      <td>{{ e.course.code }}</td>
+      <td>{{ e.exam_type }}</td>
+      <td>{{ e.duration }} min</td>
+      <td>{{ e.slot_creation_start }} to {{ e.slot_creation_end }}</td>
+      <td>{{ e.booking_start }} to {{ e.booking_end }}</td>
+      <td>{{ e.status }}</td>
+      <td>
+        {% if e.slot_creation_open %}
+          <a class="btn btn-sm btn-primary" href="{{ url_for('examiner.add_slot', exam_id=e.id) }}">+ Create slot</a>
+        {% else %}
+          <span class="text-muted">Slot creation closed</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="text-center">No examinations assigned to you yet</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

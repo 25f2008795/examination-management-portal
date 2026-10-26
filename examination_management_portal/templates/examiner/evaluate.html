@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Evaluate{% endblock %}
+{% block content %}
+<h3>Evaluate student</h3>
+<p class="text-muted">
+  {{ booking.student.user.name }} ({{ booking.student.roll_no }}) | {{ exam.name }} | Maximum marks: {{ exam.max_marks }}
+</p>
+
+<form method="post">
+  <table class="table table-bordered bg-white">
+    <thead class="table-dark">
+      <tr><th>Criterion</th><th>Description</th><th>Max</th><th style="width:150px">Marks</th></tr>
+    </thead>
+    <tbody>
+      {% for r in exam.rubrics %}
+      <tr>
+        <td>{{ r.criterion }}</td>
+        <td>{{ r.description }}</td>
+        <td>{{ r.max_marks }}</td>
+        <td><input type="number" step="0.5" min="0" max="{{ r.max_marks }}"
+                   name="marks_{{ r.id }}" class="form-control"
+                   value="{{ old.get(r.id, '') }}" required></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="mb-3"><label class="form-label">Remarks</label>
+    <textarea name="remarks" rows="3" class="form-control">{{ remarks }}</textarea></div>
+
+  <button class="btn btn-success">Submit marks</button>
+  <a class="btn btn-secondary" href="{{ url_for('examiner.booked_students', slot_id=booking.slot_id) }}">Cancel</a>
+</form>
+{% endblock %}
