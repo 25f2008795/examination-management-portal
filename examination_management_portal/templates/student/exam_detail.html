@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<h3>{{ exam.name }}</h3>
+<p class="text-muted">
+  {{ exam.course.code }} - {{ exam.course.name }} | {{ exam.exam_type }} | {{ exam.duration }} minutes |
+  Maximum marks: {{ exam.max_marks }}<br>
+  Booking period: {{ exam.booking_start }} to {{ exam.booking_end }} |
+  {% if exam.booking_open %}<span class="badge bg-success">Booking open</span>
+  {% else %}<span class="badge bg-secondary">Booking closed</span>{% endif %}
+</p>
+
+{% if my_booking %}
+<div class="alert alert-info">
+  You have booked this examination on {{ my_booking.slot.date }}
+  ({{ my_booking.slot.start_time.strftime('%H:%M') }} - {{ my_booking.slot.end_time.strftime('%H:%M') }}).
+  Status: {{ my_booking.status }}
+</div>
+{% endif %}
+
+<h5>Slots</h5>
+<table class="table table-bordered bg-white">
+  <thead class="table-dark">
+    <tr><th>Date</th><th>Time</th><th>Examiner</th><th>Seats left</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for s in exam.slots %}
+    {% if s.status!="Cancelled" %}
+    <tr>
+      <td>{{ s.date }}</td>
+      <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+      <td>{{ s.examiner.user.name }}</td>
+      <td>{{ s.available_seats }} / {{ s.capacity }}</td>
+      <td>{{ s.status }}</td>
+      <td>
+        {% if exam.booking_open and s.status=="Available" and not my_booking %}
+        <form method="post" action="{{ url_for('student.book', slot_id=s.id) }}">
+          <button class="btn btn-sm btn-success">Book</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endif %}
+    {% else %}
+    <tr><td colspan="6" class="text-center">No slots created yet</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a class="btn btn-secondary" href="{{ url_for('student.exams') }}">Back</a>
+{% endblock %}

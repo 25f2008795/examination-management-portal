@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<h3 class="mb-3">Examinations</h3>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search by exam or course"></div>
+  <div class="col-md-3">
+    <select name="type" class="form-select">
+      <option value="">All types</option>
+      {% for t in types %}<option {% if t==exam_type %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for s in ["Slot Creation", "Booking Open", "Closed", "Completed"] %}
+      <option {% if s==status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+
+<table class="table table-bordered bg-white">
+  <thead class="table-dark">
+    <tr><th>Name</th><th>Course</th><th>Type</th><th>Duration</th><th>Booking period</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for e in exams %}
+    <tr>
+      <td>{{ e.name }}</td><td>{{ e.course.code }}</td><td>{{ e.exam_type }}</td>
+      <td>{{ e.duration }} min</td>
+      <td>{{ e.booking_start }} to {{ e.booking_end }}</td>
+      <td>{{ e.status }}</td>
+      <td><a class="btn btn-sm btn-primary" href="{{ url_for('student.exam_detail', exam_id=e.id) }}">View</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="text-center">No examinations found</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

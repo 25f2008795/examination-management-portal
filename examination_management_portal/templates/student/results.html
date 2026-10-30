@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<h3 class="mb-3">My results</h3>
+
+{% for b in bookings %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h5>{{ b.exam.name }} ({{ b.exam.course.code }})</h5>
+  <p class="mb-2">Total: <strong>{{ b.evaluation.total_marks }} / {{ b.exam.max_marks }}</strong></p>
+  <table class="table table-sm table-bordered">
+    <thead><tr><th>Criterion</th><th>Marks</th></tr></thead>
+    <tbody>
+      {% for sc in b.evaluation.scores %}
+      <tr><td>{{ sc.rubric.criterion }}</td><td>{{ sc.marks }} / {{ sc.rubric.max_marks }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="mb-0"><strong>Remarks:</strong> {{ b.evaluation.remarks or "No remarks" }}</p>
+</div></div>
+{% else %}
+<div class="alert alert-info">No results have been published yet.</div>
+{% endfor %}
+{% endblock %}

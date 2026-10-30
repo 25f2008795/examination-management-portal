@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<h3 class="mb-3">Students</h3>
+
+<table class="table table-bordered bg-white">
+  <thead class="table-dark">
+    <tr><th>ID</th><th>Roll no</th><th>Name</th><th>Email</th><th>Contact</th><th>Bookings</th></tr>
+  </thead>
+  <tbody>
+    {% for s in students %}
+    <tr>
+      <td>{{ s.id }}</td><td>{{ s.roll_no }}</td><td>{{ s.user.name }}</td>
+      <td>{{ s.user.email }}</td><td>{{ s.contact }}</td><td>{{ s.bookings|length }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center">No students registered yet</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
