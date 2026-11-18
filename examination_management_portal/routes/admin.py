@@ -10,7 +10,6 @@ EXAM_TYPES=["Viva", "Practical", "Project Demo", "Assessment"]
 STATUSES=["Draft", "Slot Creation", "Booking Open", "Closed", "Completed"]
 
 
-# ---------------------------------------------------------- Dashboard
 @admin_bp.route("/dashboard")
 def dashboard():
     blocked=check_role("admin")
@@ -29,7 +28,6 @@ def dashboard():
     return render_template("admin/dashboard.html", counts=counts, pending=pending)
 
 
-# --------------------------------------------------------- Courses
 @admin_bp.route("/courses")
 def courses():
     blocked=check_role("admin")
@@ -74,7 +72,6 @@ def edit_course(course_id):
     if request.method=="POST":
         code=request.form["code"].strip().upper()
 
-        # is the new code already used by some OTHER course?
         other=Course.query.filter_by(code=code).first()
         if other and other.id!=course.id:
             flash("This course code already exists", "danger")
@@ -107,7 +104,6 @@ def delete_course(course_id):
     return redirect(url_for("admin.courses"))
 
 
-# --------------------------------------------------------- Examiners
 @admin_bp.route("/examiners")
 def examiners():
     blocked=check_role("admin")
@@ -140,21 +136,18 @@ def deactivate_examiner(examiner_id):
 
     profile=db.get_or_404(ExaminerProfile, examiner_id)
     profile.status="Deactivated"
-    profile.user.active=False     # they can no longer log in
+    profile.user.active=False
     db.session.commit()
     flash(profile.user.name+" is deactivated", "warning")
     return redirect(url_for("admin.examiners"))
 
-# ------------------------------------------------------ small helpers
 def to_date(text):
-    # "2026-10-20" -> a date. Empty text -> None
     if text=="":
         return None
     return datetime.strptime(text, "%Y-%m-%d").date()
 
 
 def check_exam_form(form):
-    # returns an error message, or None if everything is fine
     if int(form["duration"])<=0 or int(form["max_marks"])<=0:
         return "Duration and maximum marks must be more than 0"
 
@@ -173,7 +166,6 @@ def check_exam_form(form):
 
 
 def fill_exam(exam, form):
-    # copy the form values into the exam object
     exam.course_id=int(form["course_id"])
     exam.name=form["name"].strip()
     exam.exam_type=form["exam_type"]
@@ -186,7 +178,6 @@ def fill_exam(exam, form):
 
 
 def rubric_total(exam, skip_id=None):
-    # adds up the rubric marks of an exam (skipping one rubric if asked)
     total=0
     for r in exam.rubrics:
         if r.id!=skip_id:
@@ -194,7 +185,6 @@ def rubric_total(exam, skip_id=None):
     return total
 
 
-# ------------------------------------------------------- Examinations
 @admin_bp.route("/exams")
 def exams():
     blocked=check_role("admin")
@@ -257,7 +247,6 @@ def delete_exam(exam_id):
 
     exam=db.get_or_404(Examination, exam_id)
 
-    # keep history safe: no deleting if slots or bookings exist
     if len(exam.slots)>0 or len(exam.bookings)>0:
         flash("Cannot delete: this exam already has slots or bookings. Close it instead.", "danger")
     else:
@@ -267,7 +256,6 @@ def delete_exam(exam_id):
     return redirect(url_for("admin.exams"))
 
 
-# This one route opens and closes slot creation and booking
 @admin_bp.route("/exams/<int:exam_id>/status", methods=["POST"])
 def change_status(exam_id):
     blocked=check_role("admin")
@@ -284,7 +272,6 @@ def change_status(exam_id):
     return redirect(url_for("admin.exams"))
 
 
-# ---------------------------------------------- Assign examiners to exam
 @admin_bp.route("/exams/<int:exam_id>/examiners", methods=["GET", "POST"])
 def exam_examiners(exam_id):
     blocked=check_role("admin")
@@ -294,8 +281,8 @@ def exam_examiners(exam_id):
     exam=db.get_or_404(Examination, exam_id)
 
     if request.method=="POST":
-        chosen_ids=request.form.getlist("examiner_ids")   # list of ticked boxes
-        exam.examiners=[]                                  # clear old list
+        chosen_ids=request.form.getlist("examiner_ids")
+        exam.examiners=[]
         for id_text in chosen_ids:
             profile=db.session.get(ExaminerProfile, int(id_text))
             if profile and profile.status=="Approved":
@@ -308,7 +295,6 @@ def exam_examiners(exam_id):
     return render_template("admin/exam_examiners.html", exam=exam, approved=approved)
 
 
-# ------------------------------------------------------------ Rubrics
 @admin_bp.route("/exams/<int:exam_id>/rubrics")
 def rubrics(exam_id):
     blocked=check_role("admin")
@@ -354,7 +340,7 @@ def edit_rubric(rubric_id):
 
     if request.method=="POST":
         marks=int(request.form["max_marks"])
-        others=rubric_total(rubric.exam, rubric.id)    # total without this one
+        others=rubric_total(rubric.exam, rubric.id)
 
         if marks<=0 or others+marks>rubric.exam.max_marks:
             flash("Marks must be more than 0 and the total cannot go above "+str(rubric.exam.max_marks), "danger")
@@ -383,7 +369,6 @@ def delete_rubric(rubric_id):
     flash("Criterion deleted", "success")
     return redirect(url_for("admin.rubrics", exam_id=exam_id))
 
-# ------------------------------------------------------ All slots
 @admin_bp.route("/slots")
 def slots():
     blocked=check_role("admin")
@@ -394,7 +379,6 @@ def slots():
     return render_template("admin/slots.html", slots=all_slots)
 
 
-# ---------------------------------------------------- Change examiner
 @admin_bp.route("/slots/<int:slot_id>/examiner", methods=["GET", "POST"])
 def change_examiner(slot_id):
     blocked=check_role("admin")
@@ -408,11 +392,10 @@ def change_examiner(slot_id):
 
         error=None
         if new is None or new.status!="Approved":
-            error="Please choose an approved examiner"
+            error="Choose an approved examiner"
         elif new.id==slot.examiner_id:
             error="This examiner is already assigned to the slot"
         else:
-            # the new examiner must not have another slot at the same time
             for s in new.slots:
                 if s.status!="Cancelled" and s.date==slot.date:
                     if slot.start_time<s.end_time and s.start_time<slot.end_time:
@@ -422,7 +405,6 @@ def change_examiner(slot_id):
             flash(error, "danger")
         else:
             slot.examiner_id=new.id
-            # make sure the new examiner is also assigned to this exam
             if new not in slot.exam.examiners:
                 slot.exam.examiners.append(new)
             db.session.commit()
@@ -433,7 +415,6 @@ def change_examiner(slot_id):
     return render_template("admin/change_examiner.html", slot=slot, approved=approved)
 
 
-# ----------------------------------------------------- All bookings
 @admin_bp.route("/bookings")
 def bookings():
     blocked=check_role("admin")
@@ -444,7 +425,6 @@ def bookings():
     return render_template("admin/bookings.html", bookings=all_bookings)
 
 
-# ----------------------------------------------- Reschedule a booking
 @admin_bp.route("/bookings/<int:booking_id>/reschedule", methods=["GET", "POST"])
 def reschedule(booking_id):
     blocked=check_role("admin")
@@ -457,7 +437,6 @@ def reschedule(booking_id):
         flash("Only a booked booking can be rescheduled", "danger")
         return redirect(url_for("admin.bookings"))
 
-    # slots of the same exam, with a free seat, other than the current one
     choices=[]
     for s in booking.exam.slots:
         if s.id!=booking.slot_id and s.status=="Available" and s.available_seats>0:
@@ -467,13 +446,13 @@ def reschedule(booking_id):
         new_slot=db.session.get(Slot, int(request.form["slot_id"]))
 
         if new_slot is None or new_slot not in choices:
-            flash("Please choose a valid slot with a free seat", "danger")
+            flash("Choose a slot with a free seat", "danger")
         else:
             old_slot=booking.slot
 
-            old_slot.available_seats=old_slot.available_seats+1    # free the old seat
+            old_slot.available_seats=old_slot.available_seats+1
             old_slot.refresh_status()
-            new_slot.available_seats=new_slot.available_seats-1    # take the new seat
+            new_slot.available_seats=new_slot.available_seats-1
             new_slot.refresh_status()
 
             booking.slot_id=new_slot.id
@@ -485,7 +464,6 @@ def reschedule(booking_id):
     return render_template("admin/reschedule.html", booking=booking, choices=choices)
 
 
-# ------------------------------------------------------------ Students
 @admin_bp.route("/students")
 def students():
     blocked=check_role("admin")
@@ -496,7 +474,6 @@ def students():
     return render_template("admin/students.html", students=all_students)
 
 
-# ---------------------------------------------------- Publish results
 @admin_bp.route("/exams/<int:exam_id>/publish", methods=["POST"])
 def publish_results(exam_id):
     blocked=check_role("admin")
@@ -514,7 +491,6 @@ def publish_results(exam_id):
     return redirect(url_for("admin.exams"))
 
 
-# -------------------------------------------------------------- Search
 @admin_bp.route("/search")
 def search():
     blocked=check_role("admin")

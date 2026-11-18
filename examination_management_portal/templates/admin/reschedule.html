@@ -4,7 +4,7 @@
 <div class="row justify-content-center">
   <div class="col-md-7">
     <div class="card shadow-sm"><div class="card-body">
-      <h4>Reschedule booking #{{ booking.id }}</h4>
+      <h4>Reschedule booking {{ booking.id }}</h4>
       <p class="text-muted">
         {{ booking.student.user.name }} | {{ booking.exam.name }}<br>
         Current slot: {{ booking.slot.date }}, {{ booking.slot.start_time.strftime('%H:%M') }} - {{ booking.slot.end_time.strftime('%H:%M') }}

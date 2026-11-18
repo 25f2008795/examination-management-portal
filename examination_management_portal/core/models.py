@@ -10,7 +10,7 @@ class User(UserMixin, db.Model):
     name=db.Column(db.String(100), nullable=False)
     email=db.Column(db.String(120), unique=True, nullable=False)
     password_hash=db.Column(db.String(255), nullable=False)
-    role=db.Column(db.String(20), nullable=False)  # admin / examiner / student
+    role=db.Column(db.String(20), nullable=False)
     active=db.Column(db.Boolean, default=True)
 
     def set_password(self, pw):
@@ -34,7 +34,7 @@ class ExaminerProfile(db.Model):
     user_id=db.Column(db.Integer, db.ForeignKey("user.id"), unique=True)
     contact=db.Column(db.String(20))
     department=db.Column(db.String(100))
-    status=db.Column(db.String(20), default="Pending")  # Pending / Approved / Deactivated
+    status=db.Column(db.String(20), default="Pending")
     user=db.relationship("User")
     slots=db.relationship("Slot", backref="examiner")
 
@@ -66,14 +66,14 @@ class Examination(db.Model):
     id=db.Column(db.Integer, primary_key=True)
     course_id=db.Column(db.Integer, db.ForeignKey("course.id"), nullable=False)
     name=db.Column(db.String(150), nullable=False)
-    exam_type=db.Column(db.String(30))  # Viva / Practical / Project Demo / Assessment
-    duration=db.Column(db.Integer)  # minutes
+    exam_type=db.Column(db.String(30))
+    duration=db.Column(db.Integer)
     max_marks=db.Column(db.Integer)
     slot_creation_start=db.Column(db.Date)
     slot_creation_end=db.Column(db.Date)
     booking_start=db.Column(db.Date)
     booking_end=db.Column(db.Date)
-    status=db.Column(db.String(20), default="Draft")  # Draft / Slot Creation / Booking Open / Closed / Completed
+    status=db.Column(db.String(20), default="Draft")
     results_published=db.Column(db.Boolean, default=False)
 
     rubrics=db.relationship("Rubric", backref="exam", cascade="all, delete-orphan")
@@ -115,7 +115,7 @@ class Slot(db.Model):
     end_time=db.Column(db.Time, nullable=False)
     capacity=db.Column(db.Integer, default=1)
     available_seats=db.Column(db.Integer, default=1)
-    status=db.Column(db.String(20), default="Available")  # Available / Full / Cancelled / Completed
+    status=db.Column(db.String(20), default="Available")
     bookings=db.relationship("Booking", backref="slot")
 
     def refresh_status(self):
@@ -129,11 +129,10 @@ class Booking(db.Model):
     slot_id=db.Column(db.Integer, db.ForeignKey("slot.id"), nullable=False)
     exam_id=db.Column(db.Integer, db.ForeignKey("examination.id"), nullable=False)
     booking_date=db.Column(db.DateTime, default=datetime.utcnow)
-    status=db.Column(db.String(20), default="Booked")  # Booked / Cancelled / Completed
+    status=db.Column(db.String(20), default="Booked")
     evaluation=db.relationship("Evaluation", backref="booking", uselist=False,
                                cascade="all, delete-orphan")
 
-    # one active booking per student per exam
     __table_args__=(Index("uq_active_booking", "student_id", "exam_id", unique=True,
                           sqlite_where=text("status != 'Cancelled'")),)
 
@@ -143,7 +142,7 @@ class Evaluation(db.Model):
     booking_id=db.Column(db.Integer, db.ForeignKey("booking.id"), unique=True, nullable=False)
     total_marks=db.Column(db.Float, default=0)
     remarks=db.Column(db.Text)
-    status=db.Column(db.String(20), default="Pending")  # Pending / Submitted
+    status=db.Column(db.String(20), default="Pending")
     scores=db.relationship("EvaluationScore", backref="evaluation", cascade="all, delete-orphan")
 
 

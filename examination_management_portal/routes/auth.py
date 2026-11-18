@@ -63,7 +63,7 @@ def register_student():
             db.session.flush()
             db.session.add(StudentProfile(user_id=u.id, roll_no=roll, contact=f["contact"].strip()))
             db.session.commit()
-            flash("Registered. Please log in.", "success")
+            flash("Registered. Log in.", "success")
             return redirect(url_for("auth.login"))
     return render_template("auth/register_student.html")
 

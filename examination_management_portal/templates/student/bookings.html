@@ -5,12 +5,11 @@
 
 <table class="table table-bordered bg-white">
   <thead class="table-dark">
-    <tr><th>#</th><th>Examination</th><th>Date</th><th>Time</th><th>Examiner</th><th>Booked on</th><th>Status</th><th></th></tr>
+    <tr><th>Examination</th><th>Date</th><th>Time</th><th>Examiner</th><th>Booked on</th><th>Status</th><th></th></tr>
   </thead>
   <tbody>
     {% for b in bookings %}
     <tr>
-      <td>{{ b.id }}</td>
       <td>{{ b.exam.name }}</td>
       <td>{{ b.slot.date }}</td>
       <td>{{ b.slot.start_time.strftime('%H:%M') }} - {{ b.slot.end_time.strftime('%H:%M') }}</td>
@@ -30,7 +29,7 @@
       </td>
     </tr>
     {% else %}
-    <tr><td colspan="8" class="text-center">You have no bookings yet</td></tr>
+    <tr><td colspan="7" class="text-center">You have no bookings yet</td></tr>
     {% endfor %}
   </tbody>
 </table>

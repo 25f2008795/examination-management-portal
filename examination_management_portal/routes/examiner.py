@@ -8,14 +8,11 @@ from utils.decorators import check_role
 examiner_bp=Blueprint("examiner", __name__, url_prefix="/examiner")
 
 
-# ------------------------------------------------------ small helpers
 def my_profile():
-    # the ExaminerProfile of the logged-in examiner
     return ExaminerProfile.query.filter_by(user_id=current_user.id).first()
 
 
 def get_my_slot(slot_id, profile):
-    # find a slot, and stop if it belongs to another examiner
     slot=db.get_or_404(Slot, slot_id)
     if slot.examiner_id!=profile.id:
         abort(403)
@@ -23,7 +20,6 @@ def get_my_slot(slot_id, profile):
 
 
 def count_booked(slot):
-    # number of students in a slot (cancelled bookings do not count)
     total=0
     for b in slot.bookings:
         if b.status!="Cancelled":
@@ -32,7 +28,6 @@ def count_booked(slot):
 
 
 def has_clash(profile, day, start, end, skip_id=None):
-    # True if this examiner already has a slot that overlaps this time
     for s in profile.slots:
         if s.id!=skip_id and s.status!="Cancelled" and s.date==day:
             if start<s.end_time and s.start_time<end:
@@ -41,7 +36,6 @@ def has_clash(profile, day, start, end, skip_id=None):
 
 
 def read_slot_form(form):
-    # returns (day, start, end, capacity, error)
     day=datetime.strptime(form["date"], "%Y-%m-%d").date()
     start=datetime.strptime(form["start_time"], "%H:%M").time()
     end=datetime.strptime(form["end_time"], "%H:%M").time()
@@ -57,7 +51,6 @@ def read_slot_form(form):
     return day, start, end, capacity, error
 
 
-# ---------------------------------------------------------- Dashboard
 @examiner_bp.route("/dashboard")
 def dashboard():
     blocked=check_role("examiner")
@@ -70,7 +63,7 @@ def dashboard():
     pending=0
     for slot in profile.slots:
         for b in slot.bookings:
-            if b.status=="Booked":      # booked but not evaluated yet
+            if b.status=="Booked":
                 pending=pending+1
             if b.status!="Cancelled":
                 booked=booked+1
@@ -79,7 +72,6 @@ def dashboard():
                            booked=booked, pending=pending)
 
 
-# -------------------------------------------------- Assigned examinations
 @examiner_bp.route("/exams")
 def exams():
     blocked=check_role("examiner")
@@ -90,7 +82,6 @@ def exams():
     return render_template("examiner/exams.html", exams=profile.exams)
 
 
-# ------------------------------------------------------------- Slots
 @examiner_bp.route("/slots")
 def slots():
     blocked=check_role("examiner")
@@ -111,9 +102,30 @@ def add_slot(exam_id):
     profile=my_profile()
     exam=db.get_or_404(Examination, exam_id)
 
-    # rule 1: the exam must be assigned to this examiner
     if profile not in exam.examiners:
         abort(403)
 
-    # rule 2: slots can be created only during the slot creation period
-    if not
+    if not exam.slot_creation_open:
+        flash("Slot creation is not open", "danger")
+        return redirect(url_for("examiner.exams"))
+
+    if request.method=="POST":
+        day, start, end, capacity, error=read_slot_form(request.form)
+        if error:
+            flash(error, "danger")
+        elif has_clash(profile, day, start, end):
+            flash("This slot overlaps another slot", "danger")
+        else:
+            slot=Slot(exam_id=exam.id,
+                      examiner_id=profile.id,
+                      date=day,
+                      start_time=start,
+                      end_time=end,
+                      capacity=capacity,
+                      available_seats=capacity)
+            db.session.add(slot)
+            db.session.commit()
+            flash("Slot created", "success")
+            return redirect(url_for("examiner.slots"))
+
+    return render_template("examiner/slot_form.html", exam=exam)
