@@ -8,7 +8,7 @@
 
 <table class="table table-bordered bg-white">
   <thead class="table-dark">
-    <tr><th>Name</th><th>Course</th><th>Type</th><th>Marks</th><th>Slot creation</th><th>Booking</th><th>Status</th><th>Actions</th></tr>
+    <tr><th>Name</th><th>Course</th><th>Type</th><th>Marks</th><th>Actions</th></tr>
   </thead>
   <tbody>
     {% for e in exams %}
@@ -17,35 +17,23 @@
       <td>{{ e.course.code }}</td>
       <td>{{ e.exam_type }}</td>
       <td>{{ e.max_marks }}</td>
-      <td>{{ e.slot_creation_start }} to {{ e.slot_creation_end }}</td>
-      <td>{{ e.booking_start }} to {{ e.booking_end }}</td>
-      <td>
-        <span class="badge bg-primary">{{ e.status }}</span>
-        <form method="post" action="{{ url_for('admin.change_status', exam_id=e.id) }}" class="mt-1">
-          <select name="status" class="form-select form-select-sm">
-            {% for s in statuses %}
-            <option {% if s==e.status %}selected{% endif %}>{{ s }}</option>
-            {% endfor %}
-          </select>
-          <button class="btn btn-sm btn-outline-primary mt-1">Change</button>
-        </form>
-      </td>
       <td>
         <a class="btn btn-sm btn-warning mb-1" href="{{ url_for('admin.edit_exam', exam_id=e.id) }}">Edit</a>
+        <a class="btn btn-sm btn-dark mb-1" href="{{ url_for('admin.timeline', exam_id=e.id) }}">Timeline</a>
         <a class="btn btn-sm btn-info mb-1" href="{{ url_for('admin.exam_examiners', exam_id=e.id) }}">Examiners ({{ e.examiners|length }})</a>
         <a class="btn btn-sm btn-secondary mb-1" href="{{ url_for('admin.rubrics', exam_id=e.id) }}">Rubrics ({{ e.rubrics|length }})</a>
-        <form method="post" action="{{ url_for('admin.delete_exam', exam_id=e.id) }}" class="d-inline">
-          <button class="btn btn-sm btn-danger mb-1">Delete</button>
-        </form>
         <form method="post" action="{{ url_for('admin.publish_results', exam_id=e.id) }}" class="d-inline">
           <button class="btn btn-sm {% if e.results_published %}btn-outline-dark{% else %}btn-dark{% endif %} mb-1">
             {% if e.results_published %}Hide results{% else %}Publish results{% endif %}
           </button>
         </form>
+        <form method="post" action="{{ url_for('admin.delete_exam', exam_id=e.id) }}" class="d-inline">
+          <button class="btn btn-sm btn-danger mb-1">Delete</button>
+        </form>
       </td>
     </tr>
     {% else %}
-    <tr><td colspan="8" class="text-center">No examinations yet</td></tr>
+    <tr><td colspan="5" class="text-center">No examinations yet</td></tr>
     {% endfor %}
   </tbody>
 </table>

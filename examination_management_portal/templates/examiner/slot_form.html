@@ -1,34 +1,29 @@
 {% extends "base.html" %}
-{% block title %}My Slots{% endblock %}
+{% block title %}Slot{% endblock %}
 {% block content %}
-<h3 class="mb-3">My slots</h3>
-
-<table class="table table-bordered bg-white">
-  <thead class="table-dark">
-    <tr><th>Examination</th><th>Date</th><th>Time</th><th>Capacity</th><th>Booked</th><th>Status</th><th>Actions</th></tr>
-  </thead>
-  <tbody>
-    {% for s in slots %}
-    <tr>
-      <td>{{ s.exam.name }}</td>
-      <td>{{ s.date }}</td>
-      <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
-      <td>{{ s.capacity }}</td>
-      <td>{{ s.capacity - s.available_seats }}</td>
-      <td>{{ s.status }}</td>
-      <td>
-        <a class="btn btn-sm btn-info" href="{{ url_for('examiner.booked_students', slot_id=s.id) }}">Students</a>
-        {% if not s.exam.booking_started %}
-          <a class="btn btn-sm btn-warning" href="{{ url_for('examiner.edit_slot', slot_id=s.id) }}">Edit</a>
-          <form method="post" action="{{ url_for('examiner.delete_slot', slot_id=s.id) }}" class="d-inline">
-            <button class="btn btn-sm btn-danger">Delete</button>
-          </form>
-        {% endif %}
-      </td>
-    </tr>
-    {% else %}
-    <tr><td colspan="7" class="text-center">You have not created any slots yet</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body">
+      <h4 class="mb-1">{% if slot %}Edit slot{% else %}Create slot{% endif %}</h4>
+      <p class="text-muted">{{ exam.name }} ({{ exam.course.code }}) - {{ exam.duration }} minutes</p>
+      <form method="post">
+        <div class="mb-3"><label class="form-label">Date</label>
+          <input type="date" name="date" class="form-control" value="{{ slot.date if slot else '' }}" required></div>
+        <div class="row">
+          <div class="col-md-6 mb-3"><label class="form-label">Start time</label>
+            <input type="time" name="start_time" class="form-control"
+                   value="{{ slot.start_time.strftime('%H:%M') if slot else '' }}" required></div>
+          <div class="col-md-6 mb-3"><label class="form-label">End time</label>
+            <input type="time" name="end_time" class="form-control"
+                   value="{{ slot.end_time.strftime('%H:%M') if slot else '' }}" required></div>
+        </div>
+        <div class="mb-3"><label class="form-label">Maximum students</label>
+          <input type="number" name="capacity" min="1" class="form-control"
+                 value="{{ slot.capacity if slot else 1 }}" required></div>
+        <button class="btn btn-success">Save</button>
+        <a class="btn btn-secondary" href="{{ url_for('examiner.slots') }}">Cancel</a>
+      </form>
+    </div></div>
+  </div>
+</div>
 {% endblock %}

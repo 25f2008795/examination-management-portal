@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Course{% endblock %}
 {% block content %}
+
 <div class="row justify-content-center">
   <div class="col-md-6">
     <div class="card shadow-sm"><div class="card-body">
       <h4 class="mb-3">{% if course %}Edit Course{% else %}Add Course{% endif %}</h4>
+      
       <form method="post">
         <div class="mb-3"><label class="form-label">Course code</label>
           <input name="code" class="form-control" value="{{ course.code if course else '' }}" required></div>
         <div class="mb-3"><label class="form-label">Course name</label>
           <input name="name" class="form-control" value="{{ course.name if course else '' }}" required></div>
-        <div class="mb-3"><label class="form-label">Description</label>
-          <textarea name="description" class="form-control" rows="3">{{ course.description if course and course.description else '' }}</textarea></div>
 
         {% if course %}
         <div class="mb-3"><label class="form-label">Status</label>

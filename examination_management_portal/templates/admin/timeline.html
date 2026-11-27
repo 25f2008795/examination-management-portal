@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Timeline{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body">
+      <h4>Timeline and status</h4>
+      <p class="text-muted">{{ exam.name }} ({{ exam.course.code }})</p>
+      <form method="post">
+        <div class="row">
+          <div class="col-md-6 mb-3"><label class="form-label">Slot creation start</label>
+            <input type="date" name="slot_creation_start" class="form-control" value="{{ exam.slot_creation_start or '' }}" required></div>
+          <div class="col-md-6 mb-3"><label class="form-label">Slot creation end</label>
+            <input type="date" name="slot_creation_end" class="form-control" value="{{ exam.slot_creation_end or '' }}" required></div>
+          <div class="col-md-6 mb-3"><label class="form-label">Booking start</label>
+            <input type="date" name="booking_start" class="form-control" value="{{ exam.booking_start or '' }}" required></div>
+          <div class="col-md-6 mb-3"><label class="form-label">Booking end</label>
+            <input type="date" name="booking_end" class="form-control" value="{{ exam.booking_end or '' }}" required></div>
+        </div>
+        <div class="mb-3"><label class="form-label">Status (the open/close switch)</label>
+          <select name="status" class="form-select">
+            {% for s in statuses %}
+            <option {% if s==exam.status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <div class="form-text">Slot Creation lets examiners add slots. Booking Open lets students book.</div></div>
+        <button class="btn btn-success">Save</button>
+        <a class="btn btn-secondary" href="{{ url_for('admin.exams') }}">Cancel</a>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

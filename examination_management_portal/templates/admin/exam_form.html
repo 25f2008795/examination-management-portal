@@ -2,37 +2,29 @@
 {% block title %}Examination{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-8">
+  <div class="col-md-6">
     <div class="card shadow-sm"><div class="card-body">
       <h4 class="mb-3">{% if exam %}Edit Examination{% else %}Add Examination{% endif %}</h4>
       <form method="post">
+        <div class="mb-3"><label class="form-label">Course</label>
+          <select name="course_id" class="form-select" required>
+            {% for c in courses %}
+            <option value="{{ c.id }}" {% if exam and exam.course_id==c.id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="mb-3"><label class="form-label">Examination name</label>
+          <input name="name" class="form-control" value="{{ exam.name if exam else '' }}" required></div>
+        <div class="mb-3"><label class="form-label">Type</label>
+          <select name="exam_type" class="form-select">
+            {% for t in types %}
+            <option {% if exam and exam.exam_type==t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select></div>
         <div class="row">
-          <div class="col-md-6 mb-3"><label class="form-label">Course</label>
-            <select name="course_id" class="form-select" required>
-              {% for c in courses %}
-              <option value="{{ c.id }}" {% if exam and exam.course_id==c.id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>
-              {% endfor %}
-            </select></div>
-          <div class="col-md-6 mb-3"><label class="form-label">Examination name</label>
-            <input name="name" class="form-control" value="{{ exam.name if exam else '' }}" required></div>
-          <div class="col-md-4 mb-3"><label class="form-label">Type</label>
-            <select name="exam_type" class="form-select">
-              {% for t in types %}
-              <option {% if exam and exam.exam_type==t %}selected{% endif %}>{{ t }}</option>
-              {% endfor %}
-            </select></div>
-          <div class="col-md-4 mb-3"><label class="form-label">Duration (minutes)</label>
+          <div class="col-md-6 mb-3"><label class="form-label">Duration (minutes)</label>
             <input type="number" name="duration" min="1" class="form-control" value="{{ exam.duration if exam else '' }}" required></div>
-          <div class="col-md-4 mb-3"><label class="form-label">Maximum marks</label>
+          <div class="col-md-6 mb-3"><label class="form-label">Maximum marks</label>
             <input type="number" name="max_marks" min="1" class="form-control" value="{{ exam.max_marks if exam else '' }}" required></div>
-          <div class="col-md-6 mb-3"><label class="form-label">Slot creation start</label>
-            <input type="date" name="slot_creation_start" class="form-control" value="{{ exam.slot_creation_start if exam else '' }}" required></div>
-          <div class="col-md-6 mb-3"><label class="form-label">Slot creation end</label>
-            <input type="date" name="slot_creation_end" class="form-control" value="{{ exam.slot_creation_end if exam else '' }}" required></div>
-          <div class="col-md-6 mb-3"><label class="form-label">Booking start</label>
-            <input type="date" name="booking_start" class="form-control" value="{{ exam.booking_start if exam else '' }}" required></div>
-          <div class="col-md-6 mb-3"><label class="form-label">Booking end</label>
-            <input type="date" name="booking_end" class="form-control" value="{{ exam.booking_end if exam else '' }}" required></div>
         </div>
         <button class="btn btn-success">Save</button>
         <a class="btn btn-secondary" href="{{ url_for('admin.exams') }}">Cancel</a>

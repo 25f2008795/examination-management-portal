@@ -5,23 +5,18 @@ from core.models import User, ExaminerProfile, StudentProfile
 
 auth_bp=Blueprint("auth", __name__)
 
-
 def go_home(user):
     return redirect(url_for(user.role+".dashboard"))
-
 
 @auth_bp.route("/")
 def index():
     if current_user.is_authenticated:
         return go_home(current_user)
     return redirect(url_for("auth.login"))
-
-
 @auth_bp.route("/dashboard")
 @login_required
 def dashboard():
     return go_home(current_user)
-
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -86,7 +81,6 @@ def register_examiner():
             flash("Registered. Wait for Admin approval, then log in.", "success")
             return redirect(url_for("auth.login"))
     return render_template("auth/register_examiner.html")
-
 
 @auth_bp.route("/pending")
 @login_required

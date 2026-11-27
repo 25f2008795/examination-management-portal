@@ -18,11 +18,9 @@ class User(UserMixin, db.Model):
 
     def check_password(self, pw):
         return check_password_hash(self.password_hash, pw)
-
     @property
     def is_active(self):
         return self.active
-
 
 @login_manager.user_loader
 def load_user(uid):
@@ -37,8 +35,6 @@ class ExaminerProfile(db.Model):
     status=db.Column(db.String(20), default="Pending")
     user=db.relationship("User")
     slots=db.relationship("Slot", backref="examiner")
-
-
 class StudentProfile(db.Model):
     id=db.Column(db.Integer, primary_key=True)
     user_id=db.Column(db.Integer, db.ForeignKey("user.id"), unique=True)
@@ -47,7 +43,6 @@ class StudentProfile(db.Model):
     user=db.relationship("User")
     bookings=db.relationship("Booking", backref="student")
 
-
 class Course(db.Model):
     id=db.Column(db.Integer, primary_key=True)
     code=db.Column(db.String(20), unique=True, nullable=False)
@@ -55,7 +50,6 @@ class Course(db.Model):
     description=db.Column(db.Text)
     status=db.Column(db.String(20), default="Active")
     exams=db.relationship("Examination", backref="course")
-
 
 exam_examiners=db.Table("exam_examiners",
     db.Column("exam_id", db.Integer, db.ForeignKey("examination.id"), primary_key=True),
@@ -91,7 +85,6 @@ class Examination(db.Model):
     @property
     def booking_open(self):
         return self._open("Booking Open", self.booking_start, self.booking_end)
-
     @property
     def booking_started(self):
         return self.status in ("Booking Open", "Closed", "Completed")
@@ -104,7 +97,6 @@ class Rubric(db.Model):
     max_marks=db.Column(db.Integer, nullable=False)
     weightage=db.Column(db.Float, default=0)
     description=db.Column(db.Text)
-
 
 class Slot(db.Model):
     id=db.Column(db.Integer, primary_key=True)
@@ -134,15 +126,14 @@ class Booking(db.Model):
                                cascade="all, delete-orphan")
 
     __table_args__=(Index("uq_active_booking", "student_id", "exam_id", unique=True,
-                          sqlite_where=text("status != 'Cancelled'")),)
-
+                          sqlite_where=text("status !='Cancelled'")),)
 
 class Evaluation(db.Model):
     id=db.Column(db.Integer, primary_key=True)
     booking_id=db.Column(db.Integer, db.ForeignKey("booking.id"), unique=True, nullable=False)
     total_marks=db.Column(db.Float, default=0)
     remarks=db.Column(db.Text)
-    status=db.Column(db.String(20), default="Pending")
+    status=db.Column(db.String(20), default= "Pending")
     scores=db.relationship("EvaluationScore", backref="evaluation", cascade="all, delete-orphan")
 
 

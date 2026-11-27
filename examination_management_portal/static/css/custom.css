@@ -1,3 +1,19 @@
-body { min-height: 100vh; }
-.table td, .table th { vertical-align: middle; }
-.card h2 { font-weight: 600; }
+body {background-color: #ececec;}
+
+body.with-sidebar .sidebar body.with-sidebar .sidebar { position:fixed;
+    top: 0; left:0; bottom:0; width: 210px; background-color: #fafafa;
+    border-right: 1px solid #d0d0d0; padding: 20px 12px;}
+body.with-sidebar .content {margin-left: 210px; padding: 28px 32px;}
+
+.brand {font-size: 18px;font-weight: 700; margin-bottom: 14px;}
+.who {margin-bottom:14px;}
+
+.side-link { display: block; padding: 8px 10px; color: #2f2f2f; text-decoration: none; }
+.side-link:hover,
+.side-link.active {background-color: #dcdcdc;}
+
+.top-simple {text-align: center; padding: 18px; font-size: 20px; background-color: #fafafa;
+    border-bottom: 1px solid #d0d0d0;}
+body.no-sidebar .content {max-width: 640px;margin: 30px auto; }
+
+.table-dark th {background-color: #dcdcdc !important; color: #2f2f2f !important;}
